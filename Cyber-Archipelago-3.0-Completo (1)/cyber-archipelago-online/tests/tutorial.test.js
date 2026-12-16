@@ -1,0 +1,28 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+test('Porto de Partida: treino de código e pergunta sem pontuação, confirmação no servidor',async()=>{
+ const source=readFileSync(new URL('../public/app.js',import.meta.url),'utf8');
+ const start=source.indexOf('function showIntro(step=0)'),end=source.indexOf('function showThemeBriefing',start);
+ const elements=new Map(),calls=[];
+ const get=id=>{if(!elements.has(id))elements.set(id,{innerHTML:'',textContent:'',open:false,close(){this.open=false;},showModal(){this.open=true;}});return elements.get(id);};
+ const state={team:{progress:{0:{completedAt:null}}}};
+ const sandbox={activeIsland:null,lastQuestion:null,state,$:get,FormData:class{constructor(form){this.form=form;}get(key){return this.form[key];}},task:fn=>fn(),api:async(path)=>{calls.push(path);if(path==='state')return {team:{progress:{0:{completedAt:1}}}};},playerUpdate(){}};
+ vm.createContext(sandbox);vm.runInContext(source.slice(start,end),sandbox);
+ sandbox.showIntro();
+ assert.match(get('#challenge-body').innerHTML,/Briefing de missão/);
+ get('#intro-next').onclick();
+ get('#intro-code').onsubmit({preventDefault(){},target:{code:'000000'}});
+ assert.match(get('#intro-feedback').textContent,/tenta novamente/);
+ assert.equal(calls.length,0);
+ get('#intro-code').onsubmit({preventDefault(){},target:{code:'482651'}});
+ assert.match(get('#challenge-body').innerHTML,/primeira decisão/);
+ get('#intro-quiz').onsubmit({preventDefault(){},target:{option:'0'}});
+ assert.match(get('#intro-feedback').textContent,/Ainda não/);
+ assert.equal(calls.length,0);
+ get('#intro-quiz').onsubmit({preventDefault(){},target:{option:'1'}});
+ assert.match(get('#challenge-body').innerHTML,/Equipa preparada/);
+ await get('#intro-start').onclick();
+ assert.deepEqual(calls,['intro','state']);assert.equal(get('#challenge').open,false);
+});

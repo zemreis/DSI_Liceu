@@ -3,7 +3,11 @@ import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
 import {mkdirSync,rmSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
-import {islands} from '../server/content.js';
+import {bank} from '../server/bank.js';
+function responseFor(q){
+ const original=bank[1].flat().find(item=>item.id===q.id);
+ return {questionId:q.id,option:q.options.indexOf(original.options[0]),attemptId:randomUUID()};
+}
 test('API real: duas pessoas, SSE, ranking e persistência', async t=>{
  const port=19000+Math.floor(Math.random()*2000),dir='data/test-'+randomUUID();mkdirSync(dir,{recursive:true});
  const file=dir+'/state.json';let child;
@@ -17,10 +21,13 @@ test('API real: duas pessoas, SSE, ranking e persistência', async t=>{
  const feed=await fetch(base+'/api/events',{headers:{Authorization:'Bearer '+b.token},signal:abort.signal});assert.equal(feed.status,200);const reader=feed.body.getReader(),decoder=new TextDecoder();let buffer='';
  const initial=await reader.read();assert.match(decoder.decode(initial.value),/Azul/);
  const q=await call('question?island=1',undefined,a.token);assert.equal('correct' in q,false);
- await call('answer',{questionId:q.id,option:islands[0].questions[0].correct,attemptId:randomUUID()},a.token);
+  await call('answer',responseFor(q),a.token);
  while(!buffer.includes('\n\n')){const chunk=await reader.read();buffer+=decoder.decode(chunk.value);}
  assert.equal(JSON.parse(buffer.split('\n\n')[0].slice(6)).team.correct,1);
- for(const q of islands[0].questions.slice(1))await call('answer',{questionId:q.id,option:q.correct,attemptId:randomUUID()},b.token);
+  for(const player of [b,a]){
+    const next=await call('question?island=1',undefined,player.token);
+    await call('answer',responseFor(next),player.token);
+  }
  assert.equal((await call('state',undefined,h.token)).teams[0].points,100);
  assert.equal((await call('state',undefined,a.token)).team.completed,1);
  const unauthorized=await fetch(base+'/api/state');assert.equal(unauthorized.status,401);

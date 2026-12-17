@@ -19,6 +19,11 @@ https://dsiliceu.netlify.app/
 5. O progresso é partilhado pelos membros da equipa; o dashboard atualiza aproximadamente a cada dois segundos. O mapa e o modo 3D são alternativas ao modo AR, que depende do dispositivo e das permissões.
 6. A ilha central abre após 11 badges temáticos; são precisas 10 respostas corretas para o badge final.
 
+## Perguntas e participação
+Cada equipa nova recebe três perguntas por ilha temática: uma de nível Fácil, uma de nível Médio e uma de nível Difícil, por esta ordem. O servidor sorteia as perguntas entre 7 fáceis, 7 médias e 6 difíceis por tema e guarda o sorteio. As equipas criadas antes desta atualização mantêm as perguntas anteriores.
+
+A primeira tentativa reserva a pergunta para quem respondeu. Se errar, essa pessoa pode repetir a mesma pergunta. Para responder a outra, tem de esperar que todos os membros tenham participado na ronda. A ronda continua entre ilhas e na Fortaleza. Uma equipa individual pode jogar sem esperar. Cada participante deve manter a sessão aberta: se abandonar o jogo, a equipa pode ficar à espera da sua vez ou da conclusão de uma pergunta reservada.
+
 ## Limites e segurança
 O PIN do professor é validado no backend e não aparece no código público. Usa um código forte se o site for exposto abertamente; limita o acesso também por proteção de deployment/WAF quando possível. Os tokens de sessão ficam no navegador. Os códigos QR são reutilizáveis dentro da sessão; destinam-se a estações pedagógicas, não a autenticação de identidade. A persistência usa uma linha JSON versionada (atualização otimista) para um MVP de pequena turma, não para grandes eventos. Não partilhes a chave Supabase nem a introduzas no GitHub. Sem configuração externa a API online devolve erro explícito, não simula sincronização.
 

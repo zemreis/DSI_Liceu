@@ -41,6 +41,7 @@ const handler=async(req,res)=>{
       else if(path==='/api/control'){changed=game.change(auth,b.action);result={ok:true};}
       else if(path==='/api/intro'){result=game.introduce(auth);changed=game.auth(auth).s.code;}
       else if(path==='/api/unlock'){result=game.unlock(auth,b.code);changed=game.auth(auth).s.code;}
+      else if(path==='/api/hint'){result=game.hint(auth,b);changed=game.auth(auth).s.code;}
       else if(path==='/api/answer'){result=game.answer(auth,b);changed=game.auth(auth).s.code;}
       else return json(res,404,{error:'Rota desconhecida.'});
       persist();if(changed)emit(changed);

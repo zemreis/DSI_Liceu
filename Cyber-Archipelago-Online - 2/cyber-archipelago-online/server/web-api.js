@@ -17,6 +17,7 @@ export function dispatch(game,path,method,url,b={},auth=''){
   if(path==='join')return game.join(b.code,b.team,b.nickname);
   if(path==='demo')return game.demo();
   if(path==='control'){game.change(auth,b.action);return {ok:true};}
+  if(path==='hint')return game.hint(auth,b);
   if(path==='answer')return game.answer(auth,b);
   if(path==='intro')return game.introduce(auth);
   if(path==='unlock')return game.unlock(auth,b.code);

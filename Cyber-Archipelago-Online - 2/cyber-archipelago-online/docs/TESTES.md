@@ -7,5 +7,5 @@ A publicação real, câmara, QR e WebXR precisam de teste manual após configur
 3. Inicia o jogo, confirma o briefing inicial, tenta abrir a ilha central e verifica que fica bloqueada.
 4. Lê o QR da ilha ou introduz os seis algarismos; confirma que ambos os dispositivos recebem o desbloqueio.
 5. Conquista as 11 ilhas. Confirma que a Fortaleza abre automaticamente.
-6. Responde corretamente às 10 perguntas finais. Confirma o badge final e os 1 600 pontos no dashboard.
+6. Responde corretamente às 10 perguntas finais. Confirma o badge final e os 1 050 pontos (sem erros nem ajudas) no dashboard.
 7. Testa a câmara em HTTPS em Android e iOS, e as alternativas mapa e 3D.

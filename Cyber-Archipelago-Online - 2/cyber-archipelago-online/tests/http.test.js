@@ -21,9 +21,13 @@ test('API real: duas pessoas, SSE, ranking e persistência', async t=>{
  while(!buffer.includes('\n\n')){const chunk=await reader.read();buffer+=decoder.decode(chunk.value);}
  assert.equal(JSON.parse(buffer.split('\n\n')[0].slice(6)).team.correct,1);
  for(const q of islands[0].questions.slice(1))await call('answer',{questionId:q.id,option:q.correct,attemptId:randomUUID()},b.token);
- assert.equal((await call('state',undefined,h.token)).teams[0].points,100);
+ assert.equal((await call('state',undefined,h.token)).teams[0].points,50);
  assert.equal((await call('state',undefined,a.token)).team.completed,1);
  const unauthorized=await fetch(base+'/api/state');assert.equal(unauthorized.status,401);
  const source=await fetch(base+'/server/content.js');assert.equal(source.status,404);
- abort.abort();await stop();await boot();assert.equal((await call('state',undefined,h.token)).teams[0].points,100);
+ abort.abort();await stop();await boot();assert.equal((await call('state',undefined,h.token)).teams[0].points,50);
+ await call('unlock',{code:hostState.islandCodes[2]},a.token);
+ const q2=await call('question?island=2',undefined,a.token);assert.equal(q2.hint,null);
+ const hintRes=await call('hint',{questionId:q2.id},a.token);assert.equal(hintRes.alreadyUsed,false);assert.ok(hintRes.hint);
+ assert.equal((await call('state',undefined,h.token)).teams[0].points,25);
 });

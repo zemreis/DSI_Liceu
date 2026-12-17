@@ -23,7 +23,9 @@ test('API online: autenticação, persistência partilhada e concorrência otimi
  await req('intro',{},a.data.token);
  for(const i of thematicIslands){await req('unlock',{code:host.islandCodes[i.id]},b.data.token);for(const q of i.questions)assert.equal((await req('answer',{questionId:q.id,option:q.correct,attemptId:randomUUID()},a.data.token)).status,200);}
  assert.equal((await req('question?island=12',undefined,b.data.token)).data.total,10);
+ const q12=finalIsland.questions[0];
+ assert.equal((await req('hint',{questionId:q12.id},a.data.token)).status,200);
  for(const q of finalIsland.questions)await req('answer',{questionId:q.id,option:q.correct,attemptId:randomUUID()},b.data.token);
- const state=(await req('state',undefined,h.token)).data;assert.equal(state.teams[0].finalBadge,true);assert.equal(state.teams[0].points,1600);
+ const state=(await req('state',undefined,h.token)).data;assert.equal(state.teams[0].finalBadge,true);assert.equal(state.teams[0].points,1025);
  }finally{globalThis.fetch=original;for(const k of ['SUPABASE_URL','SUPABASE_SERVICE_ROLE_KEY','TEACHER_CODE']){if(env[k]===undefined)delete process.env[k];else process.env[k]=env[k];}}
 });

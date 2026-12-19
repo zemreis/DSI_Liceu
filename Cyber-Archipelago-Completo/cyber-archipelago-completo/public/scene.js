@@ -35,7 +35,9 @@ function build(){
    base.classList.add('selectable');for(const child of upper.children)child.classList.add('selectable');
  });paint();
 }
-function paint(){if(!map||!latest)return;for(const i of latest.catalogue){const el=document.getElementById('terrain-'+i.id);if(el)el.setAttribute('color',latest.progress[i.id]?.completedAt?'#36e594':i.color);}}
+// Cor de conquista na cena 3D — tom saturado derivado de --mint (style.css) para ler sobre o terreno.
+const DONE_COLOR='#36e594';
+function paint(){if(!map||!latest)return;for(const i of latest.catalogue){const el=document.getElementById('terrain-'+i.id);if(el)el.setAttribute('color',latest.progress[i.id]?.completedAt?DONE_COLOR:i.color);}}
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===parent&&e.data?.type==='state'){latest=e.data;build();paint();}});
 try{
  await load('https://aframe.io/releases/1.6.0/aframe.min.js');
@@ -43,7 +45,7 @@ try{
  const attrs={embedded:'',renderer:'alpha: true; antialias: true', 'vr-mode-ui':'enabled: '+(mode==='webxr'),'loading-screen':'enabled: false'};
  if(mode==='marker')attrs.arjs='sourceType: webcam; debugUIEnabled: false';
  if(mode==='webxr'){attrs.webxr='requiredFeatures: hit-test';attrs['ar-hit-test']='target: #archipelago';}
- if(mode==='badge'||mode==='3d'||mode==='webxr')attrs.background='color: #103746';
+ if(mode==='badge'||mode==='3d'||mode==='webxr')attrs.background='color: #081b24';
  scene=node(document.body,'a-scene',attrs);
  if(mode==='badge'){
    const id=Number(params.get('id'));
